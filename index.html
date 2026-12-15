@@ -92,11 +92,11 @@
                     </button>
                 </form>
 
-                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <span class="bg-brandBlue-50 text-brandBlue-800 px-2.5 py-1 rounded-lg font-semibold">
-                        Senha inicial: <strong id="display-default-pwd">1234</strong>
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center text-xs text-slate-400">
+                    <span class="flex items-center gap-1.5">
+                        <i class="ph-fill ph-shield-check text-brandBlue-600 text-sm"></i>
+                        Acesso protegido &bull; Dados salvos localmente
                     </span>
-                    <span class="text-slate-400">Salvo localmente</span>
                 </div>
             </div>
         </div>
@@ -531,12 +531,12 @@
         let deleteTarget = { type: null, id: null };
 
         // ==================== ELEMENTOS DO DOM ====================
+        // Elementos do DOM
         const loginScreen = document.getElementById('login-screen');
         const appScreen = document.getElementById('app-screen');
         const loginForm = document.getElementById('login-form');
         const loginPasswordInput = document.getElementById('login-password');
         const loginError = document.getElementById('login-error');
-        const displayDefaultPwd = document.getElementById('display-default-pwd');
         const togglePwdVisibility = document.getElementById('toggle-pwd-visibility');
         const eyeIcon = document.getElementById('eye-icon');
 
@@ -608,7 +608,6 @@
                 savedPwd = '1234';
                 localStorage.setItem(STORAGE_KEY_PASSWORD, savedPwd);
             }
-            displayDefaultPwd.textContent = savedPwd;
         }
 
         // Verifica se o usuário já desbloqueou na sessão atual
@@ -779,7 +778,6 @@
                     return;
                 }
                 localStorage.setItem(STORAGE_KEY_PASSWORD, newPwd);
-                displayDefaultPwd.textContent = newPwd;
                 passwordModal.classList.add('hidden');
                 passwordModal.classList.remove('flex');
                 showToast('Senha alterada com sucesso!');
