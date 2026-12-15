@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diário do Professor - Anotações de Alunos</title>
+    <title>Diário do Professor - Anotações de Alunos e Notas Gerais</title>
     <!-- Carregando Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fonte Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Ícones Phosphor -->
+    <!-- Carregando Phosphor Icons para ícones modernos -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Fonte Inter do Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <script>
         tailwind.config = {
             theme: {
@@ -21,19 +22,20 @@
                         brandBlue: {
                             50: '#eff6ff',
                             100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#1d4ed8',
-                            700: '#1e40af',
-                            800: '#1e3a8a',
-                            900: '#172554',
+                            200: '#bfdbfe',
+                            500: '#1d63b8',
+                            600: '#0056a3',
+                            700: '#004A8D',
+                            800: '#003a70',
+                            900: '#002850',
                         },
                         brandOrange: {
                             50: '#fff7ed',
                             100: '#ffedd5',
-                            400: '#fb923c',
-                            500: '#f97316',
-                            600: '#ea580c',
-                            700: '#c2410c',
+                            400: '#ff8c42',
+                            500: '#F37021',
+                            600: '#d95d12',
+                            700: '#b84a09',
                         }
                     }
                 }
@@ -41,146 +43,161 @@
         }
     </script>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-brandOrange-500 selection:text-white">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-brandOrange-500 selection:text-white">
 
-    <!-- NOTIFICAÇÃO TOAST (Substitui alert) -->
+    <!-- ==================== NOTIFICAÇÃO TOAST ==================== -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO (Substitui confirm) -->
-    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
-            <div class="flex items-center gap-3 text-red-600 mb-3">
-                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+    <!-- ==================== TELA DE LOGIN / SENHA ==================== -->
+    <div id="login-screen" class="fixed inset-0 z-40 bg-gradient-to-br from-brandBlue-900 via-brandBlue-700 to-brandOrange-600 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+            <!-- Topo Azul e Laranja -->
+            <div class="bg-brandBlue-800 p-7 text-center relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-32 h-32 bg-brandOrange-500 rounded-full opacity-25"></div>
+                <div class="absolute -bottom-10 -left-10 w-24 h-24 bg-brandBlue-500 rounded-full opacity-25"></div>
+
+                <div class="w-16 h-16 bg-brandOrange-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                    <i class="ph-fill ph-notebook text-3xl"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold text-white tracking-tight">Diário do Professor</h1>
+                <p class="text-brandBlue-100 text-sm mt-1">Digite sua senha para acessar as anotações</p>
+            </div>
+
+            <!-- Formulário de Senha -->
+            <div class="p-6 sm:p-8">
+                <form id="login-form" class="space-y-5">
+                    <div>
+                        <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Senha de Acesso
+                        </label>
+                        <div class="relative">
+                            <i class="ph-bold ph-lock-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+                            <input type="password" id="login-password" required placeholder="Digite a senha..."
+                                class="w-full pl-11 pr-11 py-3 rounded-xl border border-slate-300 focus:border-brandOrange-500 focus:ring-2 focus:ring-brandOrange-500/20 outline-none transition text-sm font-semibold">
+                            <button type="button" id="toggle-pwd-visibility" title="Mostrar ou ocultar senha"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brandBlue-700 p-1">
+                                <i id="eye-icon" class="ph ph-eye text-lg"></i>
+                            </button>
+                        </div>
+                        <p id="login-error" class="hidden text-rose-600 text-xs font-semibold mt-2 flex items-center gap-1">
+                            <i class="ph-fill ph-warning-circle"></i>
+                            <span>Senha incorreta. Tente novamente.</span>
+                        </p>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-brandOrange-500 to-brandOrange-600 hover:from-brandOrange-600 hover:to-brandOrange-700 text-white font-bold text-sm shadow-lg shadow-brandOrange-500/30 transition flex items-center justify-center gap-2">
+                        <span>Entrar nas Anotações</span>
+                        <i class="ph-bold ph-arrow-right text-lg"></i>
+                    </button>
+                </form>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span class="bg-brandBlue-50 text-brandBlue-800 px-2.5 py-1 rounded-lg font-semibold">
+                        Senha inicial: <strong id="display-default-pwd">1234</strong>
+                    </span>
+                    <span class="text-slate-400">Salvo localmente</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL ALTERAR SENHA ==================== -->
+    <div id="password-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
+            <div class="bg-brandBlue-800 px-6 py-4 flex items-center justify-between text-white">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="ph-bold ph-key text-brandOrange-400 text-lg"></i>
+                    <span>Alterar Senha</span>
+                </h3>
+                <button type="button" id="close-pwd-modal" class="text-brandBlue-200 hover:text-white p-1">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <form id="change-pwd-form" class="p-6 space-y-4">
+                <div>
+                    <label for="new-password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Nova Senha (mín. 3 caracteres)
+                    </label>
+                    <input type="text" id="new-password-input" required minlength="3" placeholder="Digite a nova senha..."
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brandOrange-500 focus:ring-2 focus:ring-brandOrange-500/20 outline-none text-sm font-semibold">
+                </div>
+                <button type="submit"
+                    class="w-full py-3 rounded-xl bg-brandOrange-500 hover:bg-brandOrange-600 text-white font-bold text-sm shadow transition">
+                    Salvar Nova Senha
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CONFIRMAR EXCLUSÃO ==================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
                     <i class="ph-bold ph-warning text-xl"></i>
                 </div>
                 <h3 class="text-lg font-bold text-slate-900">Excluir Anotação</h3>
             </div>
-            <p class="text-slate-600 text-sm mb-6">Tem certeza que deseja excluir o registro deste aluno? Essa ação não poderá ser desfeita.</p>
+            <p id="confirm-delete-text" class="text-slate-600 text-sm mb-6">Tem certeza que deseja excluir este registro? Essa ação não poderá ser desfeita.</p>
             <div class="flex justify-end gap-3">
-                <button id="cancel-delete-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                <button type="button" id="cancel-delete-btn"
+                    class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
                     Cancelar
                 </button>
-                <button id="confirm-delete-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 shadow-md shadow-red-600/20 transition">
+                <button type="button" id="confirm-delete-btn"
+                    class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow transition">
                     Sim, Excluir
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL DE CONFIGURAÇÃO DE SENHA -->
-    <div id="password-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5 text-brandBlue-700">
-                    <i class="ph-fill ph-lock-key text-2xl text-brandOrange-500"></i>
-                    <h3 class="text-lg font-bold">Alterar Senha de Acesso</h3>
-                </div>
-                <button id="close-pwd-modal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-                    <i class="ph-bold ph-x text-lg"></i>
-                </button>
-            </div>
-            <form id="change-pwd-form" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Nova Senha</label>
-                    <input type="text" id="new-password-input" required minlength="4" placeholder="Digite a nova senha..."
-                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brandBlue-600 focus:ring-2 focus:ring-brandBlue-600/20 outline-none transition text-slate-800">
-                </div>
-                <div class="flex justify-end gap-3 pt-2">
-                    <button type="button" id="cancel-pwd-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
-                        Cancelar
-                    </button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brandOrange-500 hover:bg-brandOrange-600 shadow-md shadow-brandOrange-500/25 transition">
-                        Salvar Nova Senha
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== TELA DE LOGIN ==================== -->
-    <section id="login-screen" class="flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-brandBlue-900 via-brandBlue-800 to-brandBlue-700 relative overflow-hidden">
-        <!-- Elementos decorativos de fundo -->
-        <div class="absolute -top-24 -left-24 w-96 h-96 bg-brandOrange-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-brandBlue-500/30 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden z-10 border border-white/20">
-            <!-- Topo Laranja e Azul -->
-            <div class="bg-gradient-to-r from-brandBlue-700 to-brandBlue-600 p-8 text-center relative">
-                <div class="w-16 h-16 bg-brandOrange-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-brandOrange-500/40 rotate-3">
-                    <i class="ph-fill ph-student text-3xl"></i>
-                </div>
-                <h1 class="text-2xl font-extrabold text-white tracking-tight">Diário do Professor</h1>
-                <p class="text-brandBlue-100 text-sm mt-1">Gestão e Anotações Pedagógicas</p>
-            </div>
-
-            <!-- Formulário de Login -->
-            <div class="p-8">
-                <form id="login-form" class="space-y-5">
-                    <div>
-                        <label for="login-password" class="block text-sm font-semibold text-slate-700 mb-2">Senha de Acesso</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-brandBlue-600">
-                                <i class="ph-bold ph-lock text-lg"></i>
-                            </span>
-                            <input type="password" id="login-password" required placeholder="Digite sua senha..."
-                                class="w-full pl-11 pr-12 py-3.5 rounded-xl border border-slate-200 focus:border-brandOrange-500 focus:ring-2 focus:ring-brandOrange-500/20 outline-none transition text-slate-800 font-medium">
-                            <button type="button" id="toggle-pwd-visibility" title="Mostrar/Ocultar senha"
-                                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-brandBlue-600 transition">
-                                <i id="eye-icon" class="ph-bold ph-eye text-lg"></i>
-                            </button>
-                        </div>
-                        <p id="login-error" class="text-red-500 text-xs font-semibold mt-2 hidden flex items-center gap-1">
-                            <i class="ph-fill ph-warning-circle"></i> Senha incorreta. Tente novamente.
-                        </p>
-                    </div>
-
-                    <button type="submit"
-                        class="w-full py-3.5 px-6 rounded-xl bg-brandOrange-500 hover:bg-brandOrange-600 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-brandOrange-500/30 transition flex items-center justify-center gap-2">
-                        <span>Acessar Anotações</span>
-                        <i class="ph-bold ph-arrow-right"></i>
-                    </button>
-                </form>
-
-                <!-- Dica de Senha Padrão / Configurável -->
-                <div class="mt-6 pt-5 border-t border-slate-100 bg-brandBlue-50/70 rounded-2xl p-4 text-center">
-                    <p class="text-xs text-slate-600">
-                        Senha atual cadastrada: 
-                        <span id="display-default-pwd" class="font-mono font-bold text-brandBlue-700 bg-white px-2 py-0.5 rounded border border-brandBlue-200 select-all">1234</span>
-                    </p>
-                    <button type="button" id="open-pwd-modal-login" class="mt-2 text-xs font-semibold text-brandOrange-600 hover:text-brandOrange-700 underline underline-offset-2">
-                        Alterar senha de acesso
-                    </button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ==================== PAINEL PRINCIPAL DO SISTEMA ==================== -->
+    <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
     <div id="app-screen" class="hidden flex-col min-h-screen">
         
-        <!-- Cabeçalho -->
-        <header class="bg-brandBlue-800 text-white shadow-lg sticky top-0 z-30 border-b-4 border-brandOrange-500">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+        <!-- Cabeçalho Azul Marinho com Detalhes em Laranja -->
+        <header class="bg-brandBlue-800 text-white shadow-lg sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-brandOrange-500 flex items-center justify-center shadow-md">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-brandOrange-500 flex items-center justify-center shadow-md shrink-0">
                         <i class="ph-fill ph-notebook text-2xl text-white"></i>
                     </div>
                     <div>
-                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Anotações de Alunos</h1>
-                        <p class="text-xs text-brandBlue-200 hidden sm:block">Salvo automaticamente no navegador</p>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Diário do Professor</h1>
+                        <p class="text-xs text-brandBlue-200 hidden sm:block">Anotações de alunos e lembretes gerais</p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <button id="open-pwd-modal-header" title="Alterar Senha"
-                        class="px-3 py-2 rounded-xl bg-brandBlue-700 hover:bg-brandBlue-600 text-brandBlue-100 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                    <button type="button" id="open-change-pwd-btn"
+                        class="px-3 py-2 rounded-xl bg-brandBlue-700 hover:bg-brandBlue-600 text-brandBlue-100 hover:text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border border-brandBlue-600">
                         <i class="ph-bold ph-key text-brandOrange-400"></i>
-                        <span class="hidden md:inline">Senha</span>
+                        <span class="hidden sm:inline">Alterar Senha</span>
                     </button>
-                    <button id="logout-btn"
+                    <button type="button" id="logout-btn"
                         class="px-3.5 py-2 rounded-xl bg-brandOrange-500 hover:bg-brandOrange-600 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-1.5">
                         <i class="ph-bold ph-sign-out"></i>
                         <span>Bloquear / Sair</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Navegação por Abas -->
+            <div class="bg-brandBlue-900/60 border-t border-brandBlue-700/80">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 sm:gap-4 pt-2 overflow-x-auto">
+                    <button type="button" id="tab-btn-students" data-tab="students"
+                        class="nav-tab-btn px-4 sm:px-6 py-3 rounded-t-2xl font-bold text-xs sm:text-sm flex items-center gap-2 transition bg-slate-50 text-brandBlue-800 shadow-sm shrink-0">
+                        <i class="ph-fill ph-student text-lg text-brandOrange-500"></i>
+                        <span>Anotações de Alunos</span>
+                        <span id="tab-count-students" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-brandBlue-100 text-brandBlue-800">0</span>
+                    </button>
+
+                    <button type="button" id="tab-btn-general" data-tab="general"
+                        class="nav-tab-btn px-4 sm:px-6 py-3 rounded-t-2xl font-bold text-xs sm:text-sm flex items-center gap-2 transition text-brandBlue-100 hover:bg-brandBlue-700/60 shrink-0">
+                        <i class="ph-fill ph-note-pencil text-lg text-brandOrange-400"></i>
+                        <span>Anotações Gerais / À Parte</span>
+                        <span id="tab-count-general" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-brandBlue-700 text-white">0</span>
                     </button>
                 </div>
             </div>
@@ -189,194 +206,329 @@
         <!-- Conteúdo Principal -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             
-            <!-- Resumo Rápido (Badges Estatísticas) -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-brandBlue-100 text-brandBlue-700 flex items-center justify-center shrink-0">
-                        <i class="ph-fill ph-users text-2xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500 uppercase">Total Alunos</p>
-                        <p id="stat-total" class="text-2xl font-extrabold text-brandBlue-800">0</p>
-                    </div>
-                </div>
-
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                        <i class="ph-fill ph-check-circle text-2xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500 uppercase">Aprovados</p>
-                        <p id="stat-aprovados" class="text-2xl font-extrabold text-emerald-600">0</p>
-                    </div>
-                </div>
-
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-brandOrange-100 text-brandOrange-600 flex items-center justify-center shrink-0">
-                        <i class="ph-fill ph-clock-countdown text-2xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500 uppercase">Recuperação / A Definir</p>
-                        <p id="stat-recuperacao" class="text-2xl font-extrabold text-brandOrange-600">0</p>
-                    </div>
-                </div>
-
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-                        <i class="ph-fill ph-x-circle text-2xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500 uppercase">Reprovados</p>
-                        <p id="stat-reprovados" class="text-2xl font-extrabold text-rose-600">0</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- ==================== ABA 1: ANOTAÇÕES DE ALUNOS ==================== -->
+            <div id="section-students" class="space-y-8">
                 
-                <!-- COLUNA ESQUERDA: FORMULÁRIO DE CADASTRO / EDIÇÃO -->
-                <div class="lg:col-span-4 bg-white rounded-3xl shadow-md border border-slate-200/80 overflow-hidden lg:sticky lg:top-24">
-                    <div class="bg-gradient-to-r from-brandBlue-700 to-brandBlue-600 px-6 py-4 flex items-center justify-between">
-                        <h2 id="form-title" class="text-white font-bold text-base flex items-center gap-2">
-                            <i class="ph-bold ph-plus-circle text-brandOrange-400 text-xl"></i>
-                            <span>Nova Anotação</span>
-                        </h2>
-                        <span id="editing-badge" class="hidden text-xs font-bold bg-brandOrange-500 text-white px-2.5 py-0.5 rounded-full">
-                            Editando
-                        </span>
+                <!-- Resumo Rápido (Estatísticas) -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-brandBlue-100 text-brandBlue-700 flex items-center justify-center shrink-0">
+                            <i class="ph-fill ph-users text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Total Alunos</p>
+                            <p id="stat-total" class="text-2xl font-extrabold text-brandBlue-800">0</p>
+                        </div>
                     </div>
 
-                    <form id="student-form" class="p-6 space-y-4">
-                        <input type="hidden" id="student-id">
-
-                        <!-- Nome do Aluno -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                            <i class="ph-fill ph-check-circle text-2xl"></i>
+                        </div>
                         <div>
-                            <label for="student-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                                Nome do Aluno *
-                            </label>
-                            <input type="text" id="student-name" required placeholder="Ex: Maria Clara Oliveira"
-                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brandBlue-600 focus:ring-2 focus:ring-brandBlue-600/20 outline-none transition text-sm font-medium">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Aprovados</p>
+                            <p id="stat-aprovados" class="text-2xl font-extrabold text-emerald-600">0</p>
                         </div>
+                    </div>
 
-                        <!-- Turma -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                            <i class="ph-fill ph-clock text-2xl"></i>
+                        </div>
                         <div>
-                            <label for="student-class" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                                Turma *
-                            </label>
-                            <input type="text" id="student-class" required placeholder="Ex: 3º Ano B - Manhã"
-                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brandBlue-600 focus:ring-2 focus:ring-brandBlue-600/20 outline-none transition text-sm font-medium">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Recuperação</p>
+                            <p id="stat-recuperacao" class="text-2xl font-extrabold text-brandOrange-500">0</p>
                         </div>
+                    </div>
 
-                        <!-- Status de Aprovação -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                            <i class="ph-fill ph-x-circle text-2xl"></i>
+                        </div>
                         <div>
-                            <label for="student-status" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                                Situação / Status *
-                            </label>
-                            <select id="student-status" required
-                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brandBlue-600 focus:ring-2 focus:ring-brandBlue-600/20 outline-none transition text-sm font-semibold bg-white text-slate-800">
-                                <option value="Aprovado">✅ Aprovado</option>
-                                <option value="Em Recuperação / A definir" selected>⏳ Em Recuperação / A definir</option>
-                                <option value="Reprovado">❌ Reprovado</option>
-                            </select>
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Reprovados</p>
+                            <p id="stat-reprovados" class="text-2xl font-extrabold text-rose-600">0</p>
                         </div>
-
-                        <!-- Anotações -->
-                        <div>
-                            <label for="student-notes" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                                Anotações e Observações *
-                            </label>
-                            <textarea id="student-notes" rows="4" required placeholder="Descreva o desempenho, comportamento, notas ou observações importantes..."
-                                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brandBlue-600 focus:ring-2 focus:ring-brandBlue-600/20 outline-none transition text-sm resize-y"></textarea>
-                        </div>
-
-                        <!-- Botões de Ação -->
-                        <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
-                            <button type="submit" id="save-btn"
-                                class="flex-1 py-3.5 px-5 rounded-xl bg-brandOrange-500 hover:bg-brandOrange-600 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-brandOrange-500/25 transition flex items-center justify-center gap-2">
-                                <i class="ph-bold ph-floppy-disk text-lg"></i>
-                                <span id="save-btn-text">Salvar Anotação</span>
-                            </button>
-                            <button type="button" id="cancel-edit-btn"
-                                class="hidden py-3.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
-                                Cancelar
-                            </button>
-                        </div>
-                    </form>
+                    </div>
                 </div>
 
-                <!-- COLUNA DIREITA: FILTROS E CARDS DOS ALUNOS -->
-                <div class="lg:col-span-8 space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                     
-                    <!-- Barra de Pesquisa e Filtros -->
-                    <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-slate-200/80 space-y-4">
-                        <div class="flex flex-col sm:flex-row gap-3">
-                            <!-- Busca por nome -->
-                            <div class="relative flex-1">
-                                <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                                <input type="text" id="search-input" placeholder="Buscar por nome ou anotação..."
-                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-brandBlue-600 focus:ring-2 focus:ring-brandBlue-600/20 outline-none text-sm">
+                    <!-- COLUNA ESQUERDA: FORMULÁRIO DE ALUNO -->
+                    <div class="lg:col-span-4 bg-white rounded-3xl shadow-md border border-slate-200/80 overflow-hidden lg:sticky lg:top-32">
+                        <div class="bg-brandBlue-800 px-6 py-4 flex items-center justify-between">
+                            <h2 id="form-title" class="text-white font-bold text-base flex items-center gap-2">
+                                <i class="ph-bold ph-user-plus text-brandOrange-400 text-xl"></i>
+                                <span>Nova Anotação</span>
+                            </h2>
+                            <span id="editing-badge" class="hidden text-xs font-bold bg-brandOrange-500 text-white px-2.5 py-0.5 rounded-full">
+                                Editando
+                            </span>
+                        </div>
+
+                        <form id="student-form" class="p-6 space-y-4">
+                            <input type="hidden" id="student-id">
+
+                            <!-- Nome do Aluno -->
+                            <div>
+                                <label for="student-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                    Nome do Aluno *
+                                </label>
+                                <input type="text" id="student-name" required placeholder="Ex: João Pedro Santos"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brandOrange-500 focus:ring-2 focus:ring-brandOrange-500/20 outline-none transition text-sm font-medium">
                             </div>
 
-                            <!-- Filtro por Turma -->
-                            <div class="sm:w-48">
-                                <select id="filter-class"
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brandBlue-600 outline-none text-sm font-medium bg-white text-slate-700">
-                                    <option value="ALL">Todas as Turmas</option>
+                            <!-- Turma -->
+                            <div>
+                                <label for="student-class" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                    Turma *
+                                </label>
+                                <input type="text" id="student-class" required placeholder="Ex: 7º Ano A"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brandOrange-500 focus:ring-2 focus:ring-brandOrange-500/20 outline-none transition text-sm font-medium">
+                            </div>
+
+                            <!-- Situação / Aprovação -->
+                            <div>
+                                <label for="student-status" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                    Vai ser Aprovado? *
+                                </label>
+                                <select id="student-status"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brandOrange-500 focus:ring-2 focus:ring-brandOrange-500/20 outline-none transition text-sm font-semibold bg-white text-slate-800">
+                                    <option value="aprovado">✅ Sim — Aprovado</option>
+                                    <option value="recuperacao">⏳ Em Recuperação / A definir</option>
+                                    <option value="reprovado">❌ Não — Reprovado</option>
                                 </select>
                             </div>
-                        </div>
 
-                        <!-- Botões de Filtro Rápido por Status -->
-                        <div class="flex flex-wrap items-center gap-2 pt-1">
-                            <span class="text-xs font-bold text-slate-400 uppercase mr-1">Filtrar Status:</span>
-                            <button data-status="ALL" class="status-filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-brandBlue-700 text-white shadow-sm">
-                                Todos
-                            </button>
-                            <button data-status="Aprovado" class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700">
-                                ✅ Aprovados
-                            </button>
-                            <button data-status="Em Recuperação / A definir" class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-brandOrange-50 hover:text-brandOrange-700">
-                                ⏳ Recuperação / A definir
-                            </button>
-                            <button data-status="Reprovado" class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700">
-                                ❌ Reprovados
-                            </button>
-                        </div>
+                            <!-- Anotações -->
+                            <div>
+                                <label for="student-notes" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                    Anotações Pedagógicas *
+                                </label>
+                                <textarea id="student-notes" rows="4" required placeholder="Descreva o desempenho, comportamento, faltas ou observações sobre o aluno..."
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brandOrange-500 focus:ring-2 focus:ring-brandOrange-500/20 outline-none transition text-sm resize-y"></textarea>
+                            </div>
+
+                            <!-- Botões -->
+                            <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                                <button type="submit"
+                                    class="flex-1 py-3.5 px-5 rounded-xl bg-brandOrange-500 hover:bg-brandOrange-600 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-brandOrange-500/25 transition flex items-center justify-center gap-2">
+                                    <i class="ph-bold ph-floppy-disk text-lg"></i>
+                                    <span id="save-btn-text">Salvar</span>
+                                </button>
+                                <button type="button" id="cancel-edit-btn"
+                                    class="hidden py-3.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
                     </div>
 
-                    <!-- Grid de Cards dos Alunos -->
-                    <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- Os cards serão renderizados dinamicamente aqui -->
-                    </div>
+                    <!-- COLUNA DIREITA: BUSCA, FILTROS E CARDS DE ALUNOS -->
+                    <div class="lg:col-span-8 space-y-6">
+                        
+                        <!-- Barra de Filtros -->
+                        <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-slate-200/80 space-y-4">
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <div class="relative flex-1">
+                                    <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                    <input type="text" id="search-input" placeholder="Buscar por nome do aluno ou anotação..."
+                                        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-brandBlue-600 focus:ring-2 focus:ring-brandBlue-600/20 outline-none text-sm">
+                                </div>
+                                <div class="sm:w-52">
+                                    <select id="filter-class"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brandBlue-600 outline-none text-sm font-medium bg-white text-slate-700">
+                                        <option value="ALL">Todas as Turmas</option>
+                                    </select>
+                                </div>
+                            </div>
 
-                    <!-- Estado Vazio -->
-                    <div id="empty-state" class="hidden bg-white rounded-3xl border-2 border-dashed border-slate-200 p-12 text-center">
-                        <div class="w-16 h-16 rounded-2xl bg-brandBlue-50 text-brandBlue-600 flex items-center justify-center mx-auto mb-4">
-                            <i class="ph-duotone ph-student text-4xl"></i>
+                            <!-- Botões Rápidos de Situação -->
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" data-status="ALL"
+                                    class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brandBlue-700 text-white shadow-sm transition">
+                                    Todos
+                                </button>
+                                <button type="button" data-status="aprovado"
+                                    class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                                    ✅ Aprovados
+                                </button>
+                                <button type="button" data-status="recuperacao"
+                                    class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                                    ⏳ Em Recuperação
+                                </button>
+                                <button type="button" data-status="reprovado"
+                                    class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                                    ❌ Reprovados
+                                </button>
+                            </div>
                         </div>
-                        <h3 class="text-lg font-bold text-slate-800">Nenhuma anotação encontrada</h3>
-                        <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">
-                            Cadastre um novo aluno no formulário ao lado ou limpe os filtros de busca para visualizar os registros salvos.
-                        </p>
-                    </div>
 
+                        <!-- Grid de Cards de Alunos -->
+                        <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Cards renderizados via JS -->
+                        </div>
+
+                        <!-- Estado Vazio -->
+                        <div id="empty-state" class="hidden bg-white rounded-3xl border-2 border-dashed border-slate-200 p-12 text-center">
+                            <div class="w-16 h-16 rounded-2xl bg-brandBlue-50 text-brandBlue-600 flex items-center justify-center mx-auto mb-4">
+                                <i class="ph-duotone ph-student text-4xl"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-800">Nenhuma anotação de aluno encontrada</h3>
+                            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">
+                                Cadastre um novo aluno no formulário ao lado ou limpe os filtros de busca para visualizar os registros salvos.
+                            </p>
+                        </div>
+
+                    </div>
                 </div>
             </div>
+
+            <!-- ==================== ABA 2: ANOTAÇÕES GERAIS / À PARTE ==================== -->
+            <div id="section-general" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    
+                    <!-- COLUNA ESQUERDA: FORMULÁRIO DE ANOTAÇÃO GERAL -->
+                    <div class="lg:col-span-4 bg-white rounded-3xl shadow-md border border-slate-200/80 overflow-hidden lg:sticky lg:top-32">
+                        <div class="bg-gradient-to-r from-brandOrange-500 to-brandOrange-600 px-6 py-4 flex items-center justify-between">
+                            <h2 id="general-form-title" class="text-white font-bold text-base flex items-center gap-2">
+                                <i class="ph-bold ph-note-pencil text-white text-xl"></i>
+                                <span>Nova Anotação Geral</span>
+                            </h2>
+                            <span id="general-editing-badge" class="hidden text-xs font-bold bg-brandBlue-700 text-white px-2.5 py-0.5 rounded-full">
+                                Editando
+                            </span>
+                        </div>
+
+                        <form id="general-form" class="p-6 space-y-4">
+                            <input type="hidden" id="general-id">
+
+                            <!-- Título da Anotação -->
+                            <div>
+                                <label for="general-title" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                    Título *
+                                </label>
+                                <input type="text" id="general-title" required placeholder="Ex: Reunião Pedagógica de Sexta"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brandOrange-500 focus:ring-2 focus:ring-brandOrange-500/20 outline-none transition text-sm font-medium">
+                            </div>
+
+                            <!-- Categoria / Tag -->
+                            <div>
+                                <label for="general-category" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                    Categoria / Tag *
+                                </label>
+                                <select id="general-category"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brandOrange-500 focus:ring-2 focus:ring-brandOrange-500/20 outline-none transition text-sm font-semibold bg-white text-slate-800">
+                                    <option value="Planejamento">📅 Planejamento</option>
+                                    <option value="Reunião">🤝 Reunião</option>
+                                    <option value="Aviso">📢 Aviso</option>
+                                    <option value="Ideias">💡 Ideias</option>
+                                    <option value="Lembrete">📌 Lembrete</option>
+                                    <option value="CUSTOM">✏️ Personalizada...</option>
+                                </select>
+                                <input type="text" id="general-custom-category" placeholder="Digite o nome da categoria..."
+                                    class="hidden mt-2 w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-brandOrange-500 focus:ring-2 focus:ring-brandOrange-500/20 outline-none transition text-sm font-medium">
+                            </div>
+
+                            <!-- Fixar no topo -->
+                            <div class="flex items-center gap-2.5 bg-brandBlue-50/70 p-3 rounded-xl border border-brandBlue-100">
+                                <input type="checkbox" id="general-pinned" class="w-4 h-4 accent-brandOrange-500 rounded cursor-pointer">
+                                <label for="general-pinned" class="text-xs font-bold text-brandBlue-800 cursor-pointer flex items-center gap-1.5 select-none">
+                                    <i class="ph-fill ph-push-pin text-brandOrange-500"></i>
+                                    Fixar esta anotação no topo
+                                </label>
+                            </div>
+
+                            <!-- Conteúdo -->
+                            <div>
+                                <label for="general-content" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                    Conteúdo da Anotação *
+                                </label>
+                                <textarea id="general-content" rows="5" required placeholder="Escreva seus lembretes, pautas de reunião, planejamentos de aula ou avisos..."
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brandOrange-500 focus:ring-2 focus:ring-brandOrange-500/20 outline-none transition text-sm resize-y"></textarea>
+                            </div>
+
+                            <!-- Botões de Ação -->
+                            <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                                <button type="submit"
+                                    class="flex-1 py-3.5 px-5 rounded-xl bg-brandBlue-700 hover:bg-brandBlue-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-brandBlue-700/25 transition flex items-center justify-center gap-2">
+                                    <i class="ph-bold ph-floppy-disk text-lg text-brandOrange-400"></i>
+                                    <span id="general-save-btn-text">Salvar Nota</span>
+                                </button>
+                                <button type="button" id="general-cancel-edit-btn"
+                                    class="hidden py-3.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- COLUNA DIREITA: BUSCA, FILTROS E CARDS DE ANOTAÇÕES GERAIS -->
+                    <div class="lg:col-span-8 space-y-6">
+                        
+                        <!-- Barra de Busca e Filtro por Categoria -->
+                        <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-slate-200/80 space-y-4">
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <div class="relative flex-1">
+                                    <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                    <input type="text" id="general-search-input" placeholder="Buscar por título ou conteúdo..."
+                                        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-brandOrange-500 focus:ring-2 focus:ring-brandOrange-500/20 outline-none text-sm">
+                                </div>
+                                <div class="sm:w-52">
+                                    <select id="general-filter-category"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brandOrange-500 outline-none text-sm font-medium bg-white text-slate-700">
+                                        <option value="ALL">Todas as Categorias</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grid de Cards Gerais -->
+                        <div id="general-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Cards de anotações gerais renderizados aqui -->
+                        </div>
+
+                        <!-- Estado Vazio Geral -->
+                        <div id="general-empty-state" class="hidden bg-white rounded-3xl border-2 border-dashed border-slate-200 p-12 text-center">
+                            <div class="w-16 h-16 rounded-2xl bg-brandOrange-50 text-brandOrange-500 flex items-center justify-center mx-auto mb-4">
+                                <i class="ph-duotone ph-note-pencil text-4xl"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-800">Nenhuma anotação geral encontrada</h3>
+                            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">
+                                Crie lembretes, planejamentos de aula ou pautas de reunião à parte no formulário ao lado.
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
         </main>
     </div>
 
     <script>
         // ==================== CHAVES DE ARMAZENAMENTO (localStorage) ====================
         const STORAGE_KEY_STUDENTS = 'diario_professor_alunos_v1';
+        const STORAGE_KEY_GENERAL  = 'diario_professor_gerais_v1';
         const STORAGE_KEY_PASSWORD = 'diario_professor_senha_v1';
         const STORAGE_KEY_SESSION  = 'diario_professor_logado_v1';
 
         // ==================== ESTADO DA APLICAÇÃO ====================
         let students = [];
+        let generalNotes = [];
+        let activeTab = 'students';
+
+        // Filtros Alunos
         let currentStatusFilter = 'ALL';
         let currentClassFilter = 'ALL';
         let currentSearchQuery = '';
-        let studentIdToDelete = null;
+
+        // Filtros Gerais
+        let generalSearchQuery = '';
+        let generalCategoryFilter = 'ALL';
+
+        // Controle de Exclusão
+        let deleteTarget = { type: null, id: null };
 
         // ==================== ELEMENTOS DO DOM ====================
         const loginScreen = document.getElementById('login-screen');
@@ -387,6 +539,12 @@
         const displayDefaultPwd = document.getElementById('display-default-pwd');
         const togglePwdVisibility = document.getElementById('toggle-pwd-visibility');
         const eyeIcon = document.getElementById('eye-icon');
+
+        // Abas
+        const tabBtnStudents = document.getElementById('tab-btn-students');
+        const tabBtnGeneral = document.getElementById('tab-btn-general');
+        const sectionStudents = document.getElementById('section-students');
+        const sectionGeneral = document.getElementById('section-general');
 
         // Modais de Senha
         const passwordModal = document.getElementById('password-modal');
@@ -405,22 +563,40 @@
         const saveBtnText = document.getElementById('save-btn-text');
         const cancelEditBtn = document.getElementById('cancel-edit-btn');
 
-        // Listagem e Filtros
+        // Listagem e Filtros Alunos
         const cardsGrid = document.getElementById('cards-grid');
         const emptyState = document.getElementById('empty-state');
         const searchInput = document.getElementById('search-input');
         const filterClassSelect = document.getElementById('filter-class');
         const statusFilterBtns = document.querySelectorAll('.status-filter-btn');
 
+        // Formulário e Listagem Anotações Gerais
+        const generalForm = document.getElementById('general-form');
+        const generalIdInput = document.getElementById('general-id');
+        const generalTitleInput = document.getElementById('general-title');
+        const generalCategorySelect = document.getElementById('general-category');
+        const generalCustomCategoryInput = document.getElementById('general-custom-category');
+        const generalPinnedInput = document.getElementById('general-pinned');
+        const generalContentInput = document.getElementById('general-content');
+        const generalFormTitle = document.getElementById('general-form-title');
+        const generalEditingBadge = document.getElementById('general-editing-badge');
+        const generalSaveBtnText = document.getElementById('general-save-btn-text');
+        const generalCancelEditBtn = document.getElementById('general-cancel-edit-btn');
+        const generalSearchInput = document.getElementById('general-search-input');
+        const generalFilterCategorySelect = document.getElementById('general-filter-category');
+        const generalCardsGrid = document.getElementById('general-cards-grid');
+        const generalEmptyState = document.getElementById('general-empty-state');
+
         // Modal de Exclusão
         const confirmModal = document.getElementById('confirm-modal');
+        const confirmDeleteText = document.getElementById('confirm-delete-text');
         const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
         const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
 
         // ==================== INICIALIZAÇÃO ====================
         document.addEventListener('DOMContentLoaded', () => {
             initPassword();
-            loadStudents();
+            loadAllData();
             checkAuthSession();
             setupEventListeners();
         });
@@ -461,13 +637,21 @@
         }
 
         // ==================== PERSISTÊNCIA DE DADOS ====================
-        function loadStudents() {
+        function loadAllData() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY_STUDENTS);
-                students = raw ? JSON.parse(raw) : [];
+                const rawStudents = localStorage.getItem(STORAGE_KEY_STUDENTS);
+                students = rawStudents ? JSON.parse(rawStudents) : [];
             } catch (e) {
-                console.error('Erro ao carregar dados:', e);
+                console.error('Erro ao carregar alunos:', e);
                 students = [];
+            }
+
+            try {
+                const rawGeneral = localStorage.getItem(STORAGE_KEY_GENERAL);
+                generalNotes = rawGeneral ? JSON.parse(rawGeneral) : [];
+            } catch (e) {
+                console.error('Erro ao carregar anotações gerais:', e);
+                generalNotes = [];
             }
         }
 
@@ -475,7 +659,34 @@
             try {
                 localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
             } catch (e) {
-                showToast('Erro ao salvar no navegador. Verifique o espaço disponível.', 'error');
+                showToast('Erro ao salvar alunos no navegador.', 'error');
+            }
+        }
+
+        function saveGeneralNotes() {
+            try {
+                localStorage.setItem(STORAGE_KEY_GENERAL, JSON.stringify(generalNotes));
+            } catch (e) {
+                showToast('Erro ao salvar anotação geral no navegador.', 'error');
+            }
+        }
+
+        // ==================== NAVEGAÇÃO POR ABAS ====================
+        function switchTab(tabName) {
+            activeTab = tabName;
+
+            if (tabName === 'students') {
+                sectionStudents.classList.remove('hidden');
+                sectionGeneral.classList.add('hidden');
+
+                tabBtnStudents.className = 'nav-tab-btn px-4 sm:px-6 py-3 rounded-t-2xl font-bold text-xs sm:text-sm flex items-center gap-2 transition bg-slate-50 text-brandBlue-800 shadow-sm shrink-0';
+                tabBtnGeneral.className = 'nav-tab-btn px-4 sm:px-6 py-3 rounded-t-2xl font-bold text-xs sm:text-sm flex items-center gap-2 transition text-brandBlue-100 hover:bg-brandBlue-700/60 shrink-0';
+            } else {
+                sectionGeneral.classList.remove('hidden');
+                sectionStudents.classList.add('hidden');
+
+                tabBtnGeneral.className = 'nav-tab-btn px-4 sm:px-6 py-3 rounded-t-2xl font-bold text-xs sm:text-sm flex items-center gap-2 transition bg-slate-50 text-brandBlue-800 shadow-sm shrink-0';
+                tabBtnStudents.className = 'nav-tab-btn px-4 sm:px-6 py-3 rounded-t-2xl font-bold text-xs sm:text-sm flex items-center gap-2 transition text-brandBlue-100 hover:bg-brandBlue-700/60 shrink-0';
             }
         }
 
@@ -483,41 +694,54 @@
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            
-            const bgClass = type === 'success' 
-                ? 'bg-brandBlue-800 border-brandOrange-500 text-white' 
-                : 'bg-rose-600 border-rose-800 text-white';
-            
-            const icon = type === 'success' ? 'ph-check-circle text-brandOrange-400' : 'ph-warning-circle text-white';
+            const isError = type === 'error';
 
-            toast.className = `${bgClass} border-l-4 px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-semibold transform transition-all duration-300 translate-y-2 opacity-0`;
-            toast.innerHTML = `<i class="ph-fill ${icon} text-xl"></i><span>${message}</span>`;
-            
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-bold text-white transition-all duration-300 transform translate-y-2 opacity-0 ${
+                isError ? 'bg-rose-600' : 'bg-brandBlue-800 border-l-4 border-brandOrange-500'
+            }`;
+            toast.innerHTML = `
+                <i class="ph-fill ${isError ? 'ph-warning-circle text-white' : 'ph-check-circle text-brandOrange-400'} text-lg"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+
             container.appendChild(toast);
-
-            // Animação de entrada
             requestAnimationFrame(() => {
                 toast.classList.remove('translate-y-2', 'opacity-0');
             });
 
-            // Remove após 3 segundos
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.add('translate-y-2', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
             }, 3000);
         }
 
+        // ==================== ESCAPE HTML (SEGURANÇA XSS) ====================
+        function escapeHTML(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
         // ==================== EVENT LISTENERS ====================
         function setupEventListeners() {
+            // Navegação por Abas
+            tabBtnStudents.addEventListener('click', () => switchTab('students'));
+            tabBtnGeneral.addEventListener('click', () => switchTab('general'));
+
+            // Mostrar / Ocultar senha no login
+            togglePwdVisibility.addEventListener('click', () => {
+                const isPwd = loginPasswordInput.type === 'password';
+                loginPasswordInput.type = isPwd ? 'text' : 'password';
+                eyeIcon.className = isPwd ? 'ph ph-eye-slash text-lg' : 'ph ph-eye text-lg';
+            });
+
             // Login
             loginForm.addEventListener('submit', (e) => {
                 e.preventDefault();
-                const enteredPwd = loginPasswordInput.value;
-                const currentPwd = localStorage.getItem(STORAGE_KEY_PASSWORD);
-
-                if (enteredPwd === currentPwd) {
+                const savedPwd = localStorage.getItem(STORAGE_KEY_PASSWORD) || '1234';
+                if (loginPasswordInput.value === savedPwd) {
                     sessionStorage.setItem(STORAGE_KEY_SESSION, 'true');
-                    loginError.classList.add('hidden');
                     showApp();
                     showToast('Bem-vindo(a) ao Diário do Professor!');
                 } else {
@@ -526,49 +750,39 @@
                 }
             });
 
-            // Mostrar / Ocultar senha no login
-            togglePwdVisibility.addEventListener('click', () => {
-                const isPwd = loginPasswordInput.type === 'password';
-                loginPasswordInput.type = isPwd ? 'text' : 'password';
-                eyeIcon.className = isPwd ? 'ph-bold ph-eye-slash text-lg' : 'ph-bold ph-eye text-lg';
-            });
-
             // Sair / Bloquear
             document.getElementById('logout-btn').addEventListener('click', () => {
                 sessionStorage.removeItem(STORAGE_KEY_SESSION);
                 resetForm();
+                resetGeneralForm();
                 showLogin();
             });
 
             // Abrir/Fechar Modal de Senha
-            const openPwdModal = () => {
-                newPasswordInput.value = localStorage.getItem(STORAGE_KEY_PASSWORD) || '';
+            document.getElementById('open-change-pwd-btn').addEventListener('click', () => {
+                newPasswordInput.value = '';
                 passwordModal.classList.remove('hidden');
                 passwordModal.classList.add('flex');
                 newPasswordInput.focus();
-            };
+            });
 
-            const closePwdModal = () => {
+            document.getElementById('close-pwd-modal').addEventListener('click', () => {
                 passwordModal.classList.add('hidden');
                 passwordModal.classList.remove('flex');
-            };
-
-            document.getElementById('open-pwd-modal-login').addEventListener('click', openPwdModal);
-            document.getElementById('open-pwd-modal-header').addEventListener('click', openPwdModal);
-            document.getElementById('close-pwd-modal').addEventListener('click', closePwdModal);
-            document.getElementById('cancel-pwd-btn').addEventListener('click', closePwdModal);
+            });
 
             changePwdForm.addEventListener('submit', (e) => {
                 e.preventDefault();
                 const newPwd = newPasswordInput.value.trim();
-                if (newPwd.length < 4) {
-                    showToast('A senha deve ter pelo menos 4 caracteres.', 'error');
+                if (newPwd.length < 3) {
+                    showToast('A senha deve ter pelo menos 3 caracteres.', 'error');
                     return;
                 }
                 localStorage.setItem(STORAGE_KEY_PASSWORD, newPwd);
                 displayDefaultPwd.textContent = newPwd;
-                closePwdModal();
-                showToast('Senha atualizada com sucesso!');
+                passwordModal.classList.add('hidden');
+                passwordModal.classList.remove('flex');
+                showToast('Senha alterada com sucesso!');
             });
 
             // Salvar ou Editar Aluno
@@ -592,7 +806,6 @@
                 });
 
                 if (id) {
-                    // Atualizar existente
                     const index = students.findIndex(s => s.id === id);
                     if (index !== -1) {
                         students[index] = {
@@ -603,10 +816,9 @@
                             notes,
                             updatedAt: now
                         };
-                        showToast('Anotação atualizada!');
+                        showToast('Anotação do aluno atualizada!');
                     }
                 } else {
-                    // Criar novo
                     const newStudent = {
                         id: 'aluno_' + Date.now(),
                         name,
@@ -616,8 +828,8 @@
                         createdAt: now,
                         updatedAt: now
                     };
-                    students.unshift(newStudent); // Adiciona no topo
-                    showToast('Aluno cadastrado e salvo!');
+                    students.unshift(newStudent);
+                    showToast('Aluno cadastrado com sucesso!');
                 }
 
                 saveStudents();
@@ -625,10 +837,10 @@
                 renderAll();
             });
 
-            // Cancelar edição
+            // Cancelar edição Aluno
             cancelEditBtn.addEventListener('click', resetForm);
 
-            // Pesquisa por texto
+            // Pesquisa por texto Aluno
             searchInput.addEventListener('input', (e) => {
                 currentSearchQuery = e.target.value.toLowerCase().trim();
                 renderCards();
@@ -644,35 +856,120 @@
             statusFilterBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
                     statusFilterBtns.forEach(b => {
-                        b.classList.remove('bg-brandBlue-700', 'text-white', 'shadow-sm');
-                        b.classList.add('bg-slate-100', 'text-slate-600');
+                        b.className = 'status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
                     });
-                    btn.classList.remove('bg-slate-100', 'text-slate-600');
-                    btn.classList.add('bg-brandBlue-700', 'text-white', 'shadow-sm');
-
+                    btn.className = 'status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brandBlue-700 text-white shadow-sm transition';
                     currentStatusFilter = btn.dataset.status;
                     renderCards();
                 });
             });
 
-            // Modal de confirmação de exclusão
+            // ==================== EVENTOS ANOTAÇÕES GERAIS ====================
+            generalCategorySelect.addEventListener('change', (e) => {
+                if (e.target.value === 'CUSTOM') {
+                    generalCustomCategoryInput.classList.remove('hidden');
+                    generalCustomCategoryInput.required = true;
+                    generalCustomCategoryInput.focus();
+                } else {
+                    generalCustomCategoryInput.classList.add('hidden');
+                    generalCustomCategoryInput.required = false;
+                }
+            });
+
+            generalForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const id = generalIdInput.value;
+                const title = generalTitleInput.value.trim();
+                const content = generalContentInput.value.trim();
+                const pinned = generalPinnedInput.checked;
+
+                let category = generalCategorySelect.value;
+                if (category === 'CUSTOM') {
+                    category = generalCustomCategoryInput.value.trim() || 'Geral';
+                }
+
+                if (!title || !content) return;
+
+                const now = new Date().toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                if (id) {
+                    const index = generalNotes.findIndex(n => n.id === id);
+                    if (index !== -1) {
+                        generalNotes[index] = {
+                            ...generalNotes[index],
+                            title,
+                            category,
+                            pinned,
+                            content,
+                            updatedAt: now
+                        };
+                        showToast('Anotação geral atualizada!');
+                    }
+                } else {
+                    const newNote = {
+                        id: 'nota_' + Date.now(),
+                        title,
+                        category,
+                        pinned,
+                        content,
+                        createdAt: now,
+                        updatedAt: now
+                    };
+                    generalNotes.unshift(newNote);
+                    showToast('Anotação geral salva com sucesso!');
+                }
+
+                saveGeneralNotes();
+                resetGeneralForm();
+                renderAll();
+            });
+
+            generalCancelEditBtn.addEventListener('click', resetGeneralForm);
+
+            generalSearchInput.addEventListener('input', (e) => {
+                generalSearchQuery = e.target.value.toLowerCase().trim();
+                renderGeneralCards();
+            });
+
+            generalFilterCategorySelect.addEventListener('change', (e) => {
+                generalCategoryFilter = e.target.value;
+                renderGeneralCards();
+            });
+
+            // Modal de confirmação de exclusão (Unificado para Alunos e Gerais)
             cancelDeleteBtn.addEventListener('click', () => {
-                studentIdToDelete = null;
+                deleteTarget = { type: null, id: null };
                 confirmModal.classList.add('hidden');
                 confirmModal.classList.remove('flex');
             });
 
             confirmDeleteBtn.addEventListener('click', () => {
-                if (studentIdToDelete) {
-                    students = students.filter(s => s.id !== studentIdToDelete);
-                    saveStudents();
-                    if (studentIdInput.value === studentIdToDelete) {
-                        resetForm();
+                if (deleteTarget.id) {
+                    if (deleteTarget.type === 'student') {
+                        students = students.filter(s => s.id !== deleteTarget.id);
+                        saveStudents();
+                        if (studentIdInput.value === deleteTarget.id) {
+                            resetForm();
+                        }
+                        showToast('Registro de aluno excluído.');
+                    } else if (deleteTarget.type === 'general') {
+                        generalNotes = generalNotes.filter(n => n.id !== deleteTarget.id);
+                        saveGeneralNotes();
+                        if (generalIdInput.value === deleteTarget.id) {
+                            resetGeneralForm();
+                        }
+                        showToast('Anotação geral excluída.');
                     }
                     renderAll();
-                    showToast('Registro excluído com sucesso.');
                 }
-                studentIdToDelete = null;
+                deleteTarget = { type: null, id: null };
                 confirmModal.classList.add('hidden');
                 confirmModal.classList.remove('flex');
             });
@@ -680,16 +977,22 @@
 
         // ==================== FUNÇÕES DE RENDERIZAÇÃO E CRUD ====================
         function renderAll() {
+            document.getElementById('tab-count-students').textContent = students.length;
+            document.getElementById('tab-count-general').textContent = generalNotes.length;
+
             updateStats();
             updateClassFilterOptions();
             renderCards();
+
+            updateGeneralCategoryFilterOptions();
+            renderGeneralCards();
         }
 
         function updateStats() {
             const total = students.length;
-            const aprovados = students.filter(s => s.status === 'Aprovado').length;
-            const recuperacao = students.filter(s => s.status === 'Em Recuperação / A definir').length;
-            const reprovados = students.filter(s => s.status === 'Reprovado').length;
+            const aprovados = students.filter(s => s.status === 'aprovado').length;
+            const recuperacao = students.filter(s => s.status === 'recuperacao').length;
+            const reprovados = students.filter(s => s.status === 'reprovado').length;
 
             document.getElementById('stat-total').textContent = total;
             document.getElementById('stat-aprovados').textContent = aprovados;
@@ -698,28 +1001,26 @@
         }
 
         function updateClassFilterOptions() {
-            // Extrai turmas únicas mantendo case original
-            const classesMap = new Map();
+            const classMap = new Map();
             students.forEach(s => {
                 const key = s.studentClass.toLowerCase();
-                if (!classesMap.has(key)) {
-                    classesMap.set(key, s.studentClass);
+                if (!classMap.has(key)) {
+                    classMap.set(key, s.studentClass);
                 }
             });
 
-            const previousValue = filterClassSelect.value;
+            const previousVal = filterClassSelect.value;
             filterClassSelect.innerHTML = '<option value="ALL">Todas as Turmas</option>';
 
-            Array.from(classesMap.values()).sort().forEach(cls => {
-                const option = document.createElement('option');
-                option.value = cls.toLowerCase();
-                option.textContent = `Turma: ${cls}`;
-                filterClassSelect.appendChild(option);
+            Array.from(classMap.values()).sort().forEach(cls => {
+                const opt = document.createElement('option');
+                opt.value = cls.toLowerCase();
+                opt.textContent = `Turma: ${cls}`;
+                filterClassSelect.appendChild(opt);
             });
 
-            // Restaura seleção se ainda existir
-            if (Array.from(filterClassSelect.options).some(opt => opt.value === previousValue)) {
-                filterClassSelect.value = previousValue;
+            if (Array.from(filterClassSelect.options).some(opt => opt.value === previousVal)) {
+                filterClassSelect.value = previousVal;
             } else {
                 filterClassSelect.value = 'ALL';
                 currentClassFilter = 'ALL';
@@ -727,43 +1028,38 @@
         }
 
         function getStatusConfig(status) {
-            switch (status) {
-                case 'Aprovado':
-                    return {
-                        badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-                        borderTop: 'border-t-emerald-500',
-                        icon: 'ph-fill ph-check-circle text-emerald-600'
-                    };
-                case 'Reprovado':
-                    return {
-                        badgeBg: 'bg-rose-100 text-rose-800 border-rose-200',
-                        borderTop: 'border-t-rose-500',
-                        icon: 'ph-fill ph-x-circle text-rose-600'
-                    };
-                default: // Em Recuperação / A definir
-                    return {
-                        badgeBg: 'bg-brandOrange-100 text-brandOrange-800 border-brandOrange-200',
-                        borderTop: 'border-t-brandOrange-500',
-                        icon: 'ph-fill ph-clock-countdown text-brandOrange-600'
-                    };
+            if (status === 'aprovado') {
+                return {
+                    label: 'Aprovado',
+                    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    icon: 'ph-fill ph-check-circle text-emerald-600',
+                    border: 'border-t-4 border-t-emerald-500'
+                };
             }
-        }
-
-        // Escapa HTML para evitar XSS nas entradas do usuário
-        function escapeHTML(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
+            if (status === 'reprovado') {
+                return {
+                    label: 'Reprovado',
+                    badge: 'bg-rose-50 text-rose-700 border-rose-200',
+                    icon: 'ph-fill ph-x-circle text-rose-600',
+                    border: 'border-t-4 border-t-rose-500'
+                };
+            }
+            return {
+                label: 'Em Recuperação',
+                badge: 'bg-amber-50 text-amber-800 border-amber-200',
+                icon: 'ph-fill ph-clock text-amber-600',
+                border: 'border-t-4 border-t-brandOrange-500'
+            };
         }
 
         function renderCards() {
             const filtered = students.filter(student => {
                 const matchesStatus = currentStatusFilter === 'ALL' || student.status === currentStatusFilter;
                 const matchesClass = currentClassFilter === 'ALL' || student.studentClass.toLowerCase() === currentClassFilter;
-                const matchesSearch = !currentSearchQuery || 
+                const matchesSearch = !currentSearchQuery ||
                     student.name.toLowerCase().includes(currentSearchQuery) ||
-                    student.notes.toLowerCase().includes(currentSearchQuery) ||
-                    student.studentClass.toLowerCase().includes(currentSearchQuery);
+                    student.studentClass.toLowerCase().includes(currentSearchQuery) ||
+                    student.notes.toLowerCase().includes(currentSearchQuery);
 
                 return matchesStatus && matchesClass && matchesSearch;
             });
@@ -780,42 +1076,32 @@
             emptyState.classList.add('hidden');
 
             filtered.forEach(student => {
-                const cfg = getStatusConfig(student.status);
-
+                const st = getStatusConfig(student.status);
                 const card = document.createElement('article');
-                card.className = `bg-white rounded-2xl shadow-sm hover:shadow-md transition-all border border-slate-200/90 border-t-4 ${cfg.borderTop} p-5 flex flex-col justify-between`;
+                card.className = `bg-white ${st.border} rounded-2xl shadow-sm hover:shadow-md transition-all border border-slate-200/90 p-5 flex flex-col justify-between`;
 
                 card.innerHTML = `
                     <div>
-                        <!-- Cabeçalho do Card: Nome e Turma -->
                         <div class="flex items-start justify-between gap-2 mb-3">
                             <div>
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-brandBlue-50 text-brandBlue-700 border border-brandBlue-100 mb-1.5">
-                                    <i class="ph-bold ph-chalkboard-teacher"></i>
+                                <h3 class="text-lg font-extrabold text-slate-900 leading-snug break-words">${escapeHTML(student.name)}</h3>
+                                <span class="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-brandBlue-50 text-brandBlue-700 border border-brandBlue-100">
+                                    <i class="ph-fill ph-chalkboard-teacher text-brandOrange-500"></i>
                                     ${escapeHTML(student.studentClass)}
                                 </span>
-                                <h3 class="text-lg font-extrabold text-slate-900 leading-snug break-words">
-                                    ${escapeHTML(student.name)}
-                                </h3>
                             </div>
-                        </div>
 
-                        <!-- Badge de Status -->
-                        <div class="mb-4">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${cfg.badgeBg}">
-                                <i class="${cfg.icon} text-sm"></i>
-                                ${escapeHTML(student.status)}
+                            <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${st.badge}">
+                                <i class="${st.icon}"></i>
+                                ${st.label}
                             </span>
                         </div>
 
-                        <!-- Área de Anotações -->
                         <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 mb-4">
-                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Anotações</p>
                             <p class="text-sm text-slate-700 whitespace-pre-line break-words leading-relaxed">${escapeHTML(student.notes)}</p>
                         </div>
                     </div>
 
-                    <!-- Rodapé do Card: Data e Ações -->
                     <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                         <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1">
                             <i class="ph ph-calendar-blank"></i>
@@ -823,12 +1109,12 @@
                         </span>
 
                         <div class="flex items-center gap-1.5">
-                            <button onclick="editStudent('${student.id}')" title="Editar anotação"
+                            <button type="button" onclick="editStudent('${student.id}')" title="Editar aluno"
                                 class="px-3 py-1.5 rounded-lg text-xs font-bold text-brandBlue-700 bg-brandBlue-50 hover:bg-brandBlue-100 transition flex items-center gap-1">
                                 <i class="ph-bold ph-pencil-simple"></i>
                                 Editar
                             </button>
-                            <button onclick="promptDeleteStudent('${student.id}')" title="Excluir anotação"
+                            <button type="button" onclick="promptDeleteStudent('${student.id}')" title="Excluir aluno"
                                 class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition flex items-center gap-1">
                                 <i class="ph-bold ph-trash"></i>
                             </button>
@@ -840,7 +1126,6 @@
             });
         }
 
-        // Preenche o formulário para edição
         window.editStudent = function(id) {
             const student = students.find(s => s.id === id);
             if (!student) return;
@@ -856,32 +1141,216 @@
                 <span>Editar Anotação</span>
             `;
             editingBadge.classList.remove('hidden');
-            saveBtnText.textContent = 'Atualizar Registro';
+            saveBtnText.textContent = 'Atualizar';
             cancelEditBtn.classList.remove('hidden');
 
-            // Rola suavemente até o formulário em telas menores
             studentForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
             studentNameInput.focus();
         };
 
-        // Reseta o formulário para modo de criação
         function resetForm() {
             studentForm.reset();
             studentIdInput.value = '';
-            studentStatusInput.value = 'Em Recuperação / A definir';
-
             formTitle.innerHTML = `
-                <i class="ph-bold ph-plus-circle text-brandOrange-400 text-xl"></i>
+                <i class="ph-bold ph-user-plus text-brandOrange-400 text-xl"></i>
                 <span>Nova Anotação</span>
             `;
             editingBadge.classList.add('hidden');
-            saveBtnText.textContent = 'Salvar Anotação';
+            saveBtnText.textContent = 'Salvar';
             cancelEditBtn.classList.add('hidden');
         }
 
-        // Abre modal de confirmação para excluir
         window.promptDeleteStudent = function(id) {
-            studentIdToDelete = id;
+            deleteTarget = { type: 'student', id };
+            confirmDeleteText.textContent = 'Tem certeza que deseja excluir a anotação deste aluno? Essa ação não poderá ser desfeita.';
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        };
+
+        // ==================== FUNÇÕES DA ABA: ANOTAÇÕES GERAIS ====================
+        function updateGeneralCategoryFilterOptions() {
+            const catMap = new Map();
+            generalNotes.forEach(n => {
+                const key = n.category.toLowerCase();
+                if (!catMap.has(key)) {
+                    catMap.set(key, n.category);
+                }
+            });
+
+            const previousVal = generalFilterCategorySelect.value;
+            generalFilterCategorySelect.innerHTML = '<option value="ALL">Todas as Categorias</option>';
+
+            Array.from(catMap.values()).sort().forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat.toLowerCase();
+                opt.textContent = `Categoria: ${cat}`;
+                generalFilterCategorySelect.appendChild(opt);
+            });
+
+            if (Array.from(generalFilterCategorySelect.options).some(opt => opt.value === previousVal)) {
+                generalFilterCategorySelect.value = previousVal;
+            } else {
+                generalFilterCategorySelect.value = 'ALL';
+                generalCategoryFilter = 'ALL';
+            }
+        }
+
+        function getCategoryStyle(category) {
+            const lower = category.toLowerCase();
+            if (lower.includes('planejamento')) {
+                return { badge: 'bg-brandBlue-50 text-brandBlue-700 border-brandBlue-200', icon: 'ph-fill ph-calendar-check' };
+            }
+            if (lower.includes('reunião') || lower.includes('reuniao')) {
+                return { badge: 'bg-purple-50 text-purple-700 border-purple-200', icon: 'ph-fill ph-users-three' };
+            }
+            if (lower.includes('aviso')) {
+                return { badge: 'bg-rose-50 text-rose-700 border-rose-200', icon: 'ph-fill ph-megaphone' };
+            }
+            if (lower.includes('ideia')) {
+                return { badge: 'bg-amber-50 text-amber-800 border-amber-200', icon: 'ph-fill ph-lightbulb' };
+            }
+            return { badge: 'bg-brandOrange-50 text-brandOrange-700 border-brandOrange-200', icon: 'ph-fill ph-bookmark-simple' };
+        }
+
+        function renderGeneralCards() {
+            const filtered = generalNotes
+                .filter(note => {
+                    const matchesCat = generalCategoryFilter === 'ALL' || note.category.toLowerCase() === generalCategoryFilter;
+                    const matchesSearch = !generalSearchQuery ||
+                        note.title.toLowerCase().includes(generalSearchQuery) ||
+                        note.content.toLowerCase().includes(generalSearchQuery) ||
+                        note.category.toLowerCase().includes(generalSearchQuery);
+                    return matchesCat && matchesSearch;
+                })
+                .sort((a, b) => (b.pinned === true ? 1 : 0) - (a.pinned === true ? 1 : 0));
+
+            generalCardsGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                generalCardsGrid.classList.add('hidden');
+                generalEmptyState.classList.remove('hidden');
+                return;
+            }
+
+            generalCardsGrid.classList.remove('hidden');
+            generalEmptyState.classList.add('hidden');
+
+            filtered.forEach(note => {
+                const catStyle = getCategoryStyle(note.category);
+                const borderHighlight = note.pinned
+                    ? 'border-t-4 border-t-brandOrange-500 ring-1 ring-brandOrange-500/30 bg-brandOrange-50/10'
+                    : 'border-t-4 border-t-brandBlue-700 bg-white';
+
+                const card = document.createElement('article');
+                card.className = `${borderHighlight} rounded-2xl shadow-sm hover:shadow-md transition-all border border-slate-200/90 p-5 flex flex-col justify-between`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${catStyle.badge}">
+                                <i class="${catStyle.icon}"></i>
+                                ${escapeHTML(note.category)}
+                            </span>
+
+                            <button type="button" onclick="togglePinGeneralNote('${note.id}')" title="${note.pinned ? 'Desafixar do topo' : 'Fixar no topo'}"
+                                class="p-1.5 rounded-lg transition ${note.pinned ? 'bg-brandOrange-100 text-brandOrange-600' : 'text-slate-400 hover:bg-slate-100 hover:text-brandBlue-700'}">
+                                <i class="${note.pinned ? 'ph-fill' : 'ph-bold'} ph-push-pin text-base"></i>
+                            </button>
+                        </div>
+
+                        <h3 class="text-lg font-extrabold text-slate-900 leading-snug break-words mb-3">
+                            ${escapeHTML(note.title)}
+                        </h3>
+
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 mb-4">
+                            <p class="text-sm text-slate-700 whitespace-pre-line break-words leading-relaxed">${escapeHTML(note.content)}</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <span class="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+                            <i class="ph ph-calendar-blank"></i>
+                            ${escapeHTML(note.updatedAt || note.createdAt)}
+                        </span>
+
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="editGeneralNote('${note.id}')" title="Editar nota"
+                                class="px-3 py-1.5 rounded-lg text-xs font-bold text-brandBlue-700 bg-brandBlue-50 hover:bg-brandBlue-100 transition flex items-center gap-1">
+                                <i class="ph-bold ph-pencil-simple"></i>
+                                Editar
+                            </button>
+                            <button type="button" onclick="promptDeleteGeneralNote('${note.id}')" title="Excluir nota"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition flex items-center gap-1">
+                                <i class="ph-bold ph-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                generalCardsGrid.appendChild(card);
+            });
+        }
+
+        window.togglePinGeneralNote = function(id) {
+            const index = generalNotes.findIndex(n => n.id === id);
+            if (index === -1) return;
+            generalNotes[index].pinned = !generalNotes[index].pinned;
+            saveGeneralNotes();
+            renderGeneralCards();
+            showToast(generalNotes[index].pinned ? 'Nota fixada no topo!' : 'Nota desafixada.');
+        };
+
+        window.editGeneralNote = function(id) {
+            const note = generalNotes.find(n => n.id === id);
+            if (!note) return;
+
+            generalIdInput.value = note.id;
+            generalTitleInput.value = note.title;
+            generalPinnedInput.checked = Boolean(note.pinned);
+            generalContentInput.value = note.content;
+
+            const standardCategories = ['Planejamento', 'Reunião', 'Aviso', 'Ideias', 'Lembrete'];
+            if (standardCategories.includes(note.category)) {
+                generalCategorySelect.value = note.category;
+                generalCustomCategoryInput.classList.add('hidden');
+                generalCustomCategoryInput.required = false;
+            } else {
+                generalCategorySelect.value = 'CUSTOM';
+                generalCustomCategoryInput.classList.remove('hidden');
+                generalCustomCategoryInput.required = true;
+                generalCustomCategoryInput.value = note.category;
+            }
+
+            generalFormTitle.innerHTML = `
+                <i class="ph-bold ph-pencil-simple text-white text-xl"></i>
+                <span>Editar Anotação Geral</span>
+            `;
+            generalEditingBadge.classList.remove('hidden');
+            generalSaveBtnText.textContent = 'Atualizar Nota';
+            generalCancelEditBtn.classList.remove('hidden');
+
+            generalForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            generalTitleInput.focus();
+        };
+
+        function resetGeneralForm() {
+            generalForm.reset();
+            generalIdInput.value = '';
+            generalCustomCategoryInput.classList.add('hidden');
+            generalCustomCategoryInput.required = false;
+
+            generalFormTitle.innerHTML = `
+                <i class="ph-bold ph-note-pencil text-white text-xl"></i>
+                <span>Nova Anotação Geral</span>
+            `;
+            generalEditingBadge.classList.add('hidden');
+            generalSaveBtnText.textContent = 'Salvar Nota';
+            generalCancelEditBtn.classList.add('hidden');
+        }
+
+        window.promptDeleteGeneralNote = function(id) {
+            deleteTarget = { type: 'general', id };
+            confirmDeleteText.textContent = 'Tem certeza que deseja excluir esta anotação geral? Essa ação não poderá ser desfeita.';
             confirmModal.classList.remove('hidden');
             confirmModal.classList.add('flex');
         };
